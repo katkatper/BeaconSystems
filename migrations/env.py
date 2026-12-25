@@ -24,6 +24,7 @@ from models.data_matches import Data_Matches
 from models.data_sources import Data_Source
 from models.evidence import Evidence
 from models.evidence_chain import EvidenceChain
+from models.evidence_share import EvidenceShare
 from models.external_record import ExternalRecord
 from models.integration_source import IntegrationSource
 from models.integration_source_agency import IntegrationSourceAgency

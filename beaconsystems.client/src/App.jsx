@@ -25,6 +25,7 @@ const UserManagement = lazy(() => import("./pages/UserManagement.jsx"));
 const Cases = lazy(() => import("./pages/Cases.jsx"));
 const IntelligenceCenter = lazy(() => import("./pages/IntelligenceCenter.jsx"));
 const EvidenceUpload = lazy(() => import("./pages/EvidenceUpload.jsx"));
+const EvidenceSharing = lazy(() => import("./pages/EvidenceSharing.jsx"));
 const LegalAccessRequests = lazy(() => import("./pages/LegalAccessRequests.jsx"));
 const LegalOrders = lazy(() => import("./pages/LegalOrders.jsx"));
 const LegalOrderDetail = lazy(() => import("./pages/LegalOrderDetail.jsx"));
@@ -190,6 +191,7 @@ function AppLayout() {
                 <Route path="/operations" element={<ProtectedRoute><RoleRoute allowedRoles={operationalRoles}><JobOperations /></RoleRoute></ProtectedRoute>} />
 
                 <Route path="/login" element={<Login />} />
+                <Route path="/evidence-sharing" element={<ProtectedRoute><EvidenceSharing /></ProtectedRoute>} />
                 <Route path="/register" element={<AccountOnboarding key="register" register />} />
                 <Route path="/request-access" element={<AccountOnboarding key="request-access" />} />
 

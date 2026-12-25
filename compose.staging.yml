@@ -48,6 +48,17 @@ services:
         condition: service_healthy
     restart: "no"
 
+  evidence-init:
+    image: beacon-staging-api
+    build: .
+    user: "0:0"
+    command: ["chown", "10001:10001", "/data/evidence"]
+    volumes:
+      - staging-evidence:/data/evidence
+    healthcheck:
+      disable: true
+    restart: "no"
+
   api:
     build: .
     env_file: ${BEACON_STAGING_ENV_FILE:-config/staging.env}
@@ -58,6 +69,8 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
+      evidence-init:
+        condition: service_completed_successfully
       migrate:
         condition: service_completed_successfully
       redis:
@@ -76,6 +89,8 @@ services:
     volumes:
       - staging-evidence:/data/evidence
     depends_on:
+      evidence-init:
+        condition: service_completed_successfully
       migrate:
         condition: service_completed_successfully
       redis:

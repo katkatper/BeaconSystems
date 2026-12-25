@@ -2,6 +2,7 @@ const AUTH_SESSION_KEYS = [
     "token",
     "role",
     "username",
+    "user_id",
     "agency_id",
     "last_activity_at",
     "session_expires_at",
@@ -29,6 +30,7 @@ export const storeAuthSession = (data) => {
     setSessionValue("token", data.access_token);
     setSessionValue("role", data.role);
     setSessionValue("username", data.username);
+    setSessionValue("user_id", data.user_id);
     setSessionValue("agency_id", data.agency_id);
     setSessionValue("last_activity_at", Date.now());
     setSessionValue("session_expires_at", data.session_expires_at);
@@ -37,6 +39,7 @@ export const storeAuthSession = (data) => {
 export const updateSessionIdentity = (data) => {
     setSessionValue("role", data.role);
     setSessionValue("username", data.username);
+    setSessionValue("user_id", data.user_id);
     setSessionValue("agency_id", data.agency_id);
 };
 

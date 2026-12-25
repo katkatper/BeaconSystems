@@ -177,6 +177,25 @@ class ObjectStorage:
             size_bytes=size_bytes,
         )
 
+    def read_verified(self, key: str, expected_sha256: str, limit: int) -> bytes:
+        """Read a bounded object and verify its actual bytes before serving it."""
+        if self.backend == "s3":
+            params = {"Bucket": self.bucket, "Key": key}
+            if self.expected_owner:
+                params["ExpectedBucketOwner"] = self.expected_owner
+            body = self._s3.get_object(**params)["Body"]
+        elif self.backend == "local":
+            body = self.local_path(key).open("rb")
+        else:
+            raise RuntimeError("Unsupported evidence storage backend")
+        try:
+            content = body.read(limit + 1)
+        finally:
+            body.close()
+        if len(content) > limit or hashlib.sha256(content).hexdigest() != expected_sha256.lower():
+            raise ValueError("Evidence bytes failed verification or exceeded delivery limit")
+        return content
+
     def verify(self, key: str, expected_sha256: str) -> bool:
         """Verify immutable-object identity without exposing object contents."""
         if self.backend == "s3":

@@ -8,6 +8,7 @@ const globalSearchTargets = [
     ["Cases", "/cases", "case number, status, assigned investigator"],
     ["Persons", "/missing", "name, demographics, last seen location"],
     ["Evidence", "/evidence-upload", "evidence ID, type, status, location"],
+    ["Evidence Sharing", "/evidence-sharing", "share, approve, download, revoke"],
     ["Leads", "/intelligence", "tips, matches, external intelligence"],
     ["Alerts", "/alerts", "BOLOs, critical alerts, escalation notices"],
     ["Agencies", "/agencies", "partner agencies and resource contacts"],
