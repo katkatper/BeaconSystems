@@ -1,4 +1,6 @@
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from importlib.util import module_from_spec, spec_from_file_location
@@ -28,13 +30,32 @@ class DeploymentPackagingTests(unittest.TestCase):
         source = (REPOSITORY_ROOT / "Dockerfile").read_text(encoding="utf-8")
         self.assertIn("USER 10001:10001", source)
         self.assertIn("HEALTHCHECK", source)
-        self.assertIn('CMD ["python", "scripts/start_production.py"]', source)
+        self.assertIn('CMD ["python", "-m", "scripts.start_production"]', source)
         self.assertNotIn("COPY . .", source)
 
     def test_container_context_excludes_private_and_generated_content(self):
         source = (REPOSITORY_ROOT / ".dockerignore").read_text(encoding="utf-8")
         for entry in [".git", ".env", "docs", "uploads", "node_modules", "tests"]:
             self.assertIn(entry, source)
+
+    def test_worker_entrypoint_configures_orm_in_a_fresh_process(self):
+        source = (REPOSITORY_ROOT / "Dockerfile.worker").read_text(encoding="utf-8")
+        self.assertIn('CMD ["python", "-m", "scripts.run_worker"]', source)
+        subprocess.run(
+            [sys.executable, "-c", (
+                "import scripts.run_worker; "
+                "from sqlalchemy.orm import configure_mappers; configure_mappers()"
+            )],
+            cwd=REPOSITORY_ROOT,
+            env={
+                **os.environ,
+                "ENVIRONMENT": "test",
+                "DATABASE_URL": "postgresql+psycopg2://test:test@127.0.0.1:1/test",
+                "SECRET_KEY": "isolated-packaging-test-only-signing-key",
+            },
+            check=True,
+            timeout=20,
+        )
 
     def test_repository_hygiene_rejects_dependency_artifact_variants(self):
         hygiene = _load_hygiene_module()

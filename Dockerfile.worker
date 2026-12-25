@@ -33,4 +33,4 @@ RUN chown -R beacon:beacon /app
 USER 10001:10001
 
 STOPSIGNAL SIGTERM
-CMD ["python", "scripts/run_worker.py"]
+CMD ["python", "-m", "scripts.run_worker"]

@@ -19,6 +19,7 @@ from config.settings import (
 from database.connection import SessionLocal, engine
 from database.security_posture import validate_database_security
 from database.tenant_context import configure_tenant_session
+from models.integration_source_agency import IntegrationSourceAgency  # noqa: F401
 from services.job_handlers import dispatch_job
 from services.job_queue import claim_next_job, complete_job, fail_job, recover_stale_jobs
 from services.job_retention import prune_operational_history
