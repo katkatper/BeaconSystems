@@ -23,6 +23,7 @@ from models.integration_source_agency import IntegrationSourceAgency  # noqa: F4
 from services.job_handlers import dispatch_job
 from services.job_queue import claim_next_job, complete_job, fail_job, recover_stale_jobs
 from services.job_retention import prune_operational_history
+from services.staging_alert_email import notify_staging_dead_letter
 from services.worker_monitoring import record_worker_heartbeat
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
@@ -86,6 +87,7 @@ def run_worker(stop_event: Event | None = None) -> None:
                 db.rollback()
                 logger.exception("Job %s failed", job.job_id)
                 fail_job(db, job, exc, retry_base_seconds=retry_base_seconds)
+                notify_staging_dead_letter(job)
             else:
                 complete_job(db, job)
             record_worker_heartbeat(
