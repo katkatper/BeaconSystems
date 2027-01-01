@@ -65,7 +65,7 @@ test("all supported roles receive the intended route boundary", async ({ page })
 
 test("SPA navigation reuses one server identity verification", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Command Operations Center" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Command Operations", exact: true })).toBeVisible();
 
     await page.getByRole("link", { name: "Cases", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Cases", exact: true })).toBeVisible();

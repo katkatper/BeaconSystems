@@ -526,25 +526,40 @@ function AgencyManagement() {
 
             {message && <p className="alert-banner">{message}</p>}
 
-            {isPlatformAdmin && (
-                <section className="agency-governance-panel" aria-labelledby="agency-governance-heading">
-                    <div className="audit-panel-heading">
-                        <span>Platform Administration</span>
-                        <strong id="agency-governance-heading">Controlled Agency Onboarding</strong>
-                    </div>
-                    <form className="agency-onboarding-form" onSubmit={submitAgency}>
-                        <input required placeholder="Agency name" value={agencyForm.agency_name} onChange={(event) => updateAgencyForm("agency_name", event.target.value)} />
-                        <input required placeholder="Agency type" value={agencyForm.agency_type} onChange={(event) => updateAgencyForm("agency_type", event.target.value)} />
-                        <input placeholder="City" value={agencyForm.city} onChange={(event) => updateAgencyForm("city", event.target.value)} />
-                        <input placeholder="State / Province" value={agencyForm.state} onChange={(event) => updateAgencyForm("state", event.target.value)} />
-                        <input required placeholder="Country" value={agencyForm.country} onChange={(event) => updateAgencyForm("country", event.target.value)} />
-                        <input placeholder="Contact phone" value={agencyForm.contact_phone} onChange={(event) => updateAgencyForm("contact_phone", event.target.value)} />
-                        <input type="email" placeholder="Contact email" value={agencyForm.contact_email} onChange={(event) => updateAgencyForm("contact_email", event.target.value)} />
-                        <button type="submit">Create Agency</button>
-                    </form>
-                    <small>Verify authorization and approval evidence before onboarding. All changes are audit logged.</small>
+            <div className="agency-management-top">
+                <section className="agency-search-panel">
+                    <label htmlFor="agency-search">Find Agency</label>
+                    <input
+                        id="agency-search"
+                        type="search"
+                        placeholder="Search by agency, state, city, phone, or address"
+                        value={agencySearch}
+                        onChange={(event) => setAgencySearch(event.target.value)}
+                    />
+                    <span>
+                        Showing {filteredAgencies.length} of {agencies.length} agencies
+                    </span>
                 </section>
-            )}
+                {isPlatformAdmin && (
+                    <section className="agency-governance-panel" aria-labelledby="agency-governance-heading">
+                        <div className="audit-panel-heading">
+                            <span>Platform Administration</span>
+                            <strong id="agency-governance-heading">Controlled Agency Onboarding</strong>
+                        </div>
+                        <form className="agency-onboarding-form" onSubmit={submitAgency}>
+                            <input required placeholder="Agency name" value={agencyForm.agency_name} onChange={(event) => updateAgencyForm("agency_name", event.target.value)} />
+                            <input required placeholder="Agency type" value={agencyForm.agency_type} onChange={(event) => updateAgencyForm("agency_type", event.target.value)} />
+                            <input placeholder="City" value={agencyForm.city} onChange={(event) => updateAgencyForm("city", event.target.value)} />
+                            <input placeholder="State / Province" value={agencyForm.state} onChange={(event) => updateAgencyForm("state", event.target.value)} />
+                            <input required placeholder="Country" value={agencyForm.country} onChange={(event) => updateAgencyForm("country", event.target.value)} />
+                            <input placeholder="Contact phone" value={agencyForm.contact_phone} onChange={(event) => updateAgencyForm("contact_phone", event.target.value)} />
+                            <input type="email" placeholder="Contact email" value={agencyForm.contact_email} onChange={(event) => updateAgencyForm("contact_email", event.target.value)} />
+                            <button type="submit">Create Agency</button>
+                        </form>
+                        <small>Verify authorization and approval evidence before onboarding. All changes are audit logged.</small>
+                    </section>
+                )}
+            </div>
 
             <section className="interagency-hub-panel">
                 <div className="audit-panel-heading">
@@ -734,19 +749,6 @@ function AgencyManagement() {
             </section>
 
             <div className="agency-directory-layout">
-                <section className="agency-search-panel">
-                    <label htmlFor="agency-search">Find Agency</label>
-                    <input
-                        id="agency-search"
-                        type="search"
-                        placeholder="Search by agency, state, city, phone, or address"
-                        value={agencySearch}
-                        onChange={(event) => setAgencySearch(event.target.value)}
-                    />
-                    <span>
-                        Showing {filteredAgencies.length} of {agencies.length} agencies
-                    </span>
-                </section>
 
                 <section className="agency-directory-results">
                     {filteredAgencies.length === 0 ? (

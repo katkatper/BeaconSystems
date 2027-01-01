@@ -1267,6 +1267,9 @@
     --beacon-control-height: 42px;
     --beacon-compact-control-height: 34px;
     --beacon-panel-max: 980px;
+    --beacon-info-inset: clamp(16px, 2vw, 24px);
+    --beacon-info-gap: 16px;
+    --beacon-action-gap: 12px;
 }
 
 .dashboard-panel,
@@ -5109,6 +5112,42 @@ button,
     min-width: 0;
 }
 
+.agencies-page .agency-management-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.agency-management-top > :is(.agency-search-panel, .agency-governance-panel) {
+    position: static;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    padding: var(--beacon-info-inset);
+}
+
+.agency-management-top .agency-onboarding-form {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.agency-management-top .agency-search-panel:only-child {
+    grid-column: 1 / -1;
+}
+
+.agencies-page .interagency-hub-grid {
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .agencies-page .agency-management-top {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .agencies-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(260px, 1fr));
@@ -6076,6 +6115,26 @@ button:hover,
 
 .dashboard-board .dashboard-action-list {
     max-width: none;
+}
+
+.dashboard-board .dashboard-actions-panel .dashboard-action-list {
+    width: 100%;
+    max-width: 780px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 28px;
+    margin-top: 20px;
+}
+
+.dashboard-board .dashboard-actions-panel .dashboard-action-list a {
+    min-height: 48px;
+    padding: 10px 16px;
+}
+
+@media (max-width: 640px) {
+    .dashboard-board .dashboard-actions-panel .dashboard-action-list {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
 }
 
 .users-page {
@@ -7668,7 +7727,7 @@ body:has(.navbar-collapsed) .app-content.with-sidebar {
 }
 
 .agencies-page .agency-directory-layout {
-    grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .agencies-page .agency-directory-layout .agencies-grid {
@@ -7828,9 +7887,11 @@ body:has(.navbar-collapsed) .app-content.with-sidebar {
 
 .command-operations-clock {
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 6px 12px;
     align-items: baseline;
     color: #cbd5e1;
+    font-size: 0.875rem;
 }
 
 .command-operations-clock strong {
@@ -7839,7 +7900,7 @@ body:has(.navbar-collapsed) .app-content.with-sidebar {
 
 .command-operations-clock time {
     color: #93c5fd;
-    font-size: 20px;
+    font-size: 1rem;
     font-weight: 850;
 }
 
@@ -8264,6 +8325,30 @@ a.case-health-row:hover {
     font-size: 20px;
 }
 
+.dashboard-panel.agency-coordination-panel {
+    align-self: start;
+}
+
+.agency-coordination-panel .dashboard-panel-header {
+    gap: 12px 20px;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+}
+
+.agency-coordination-panel .dashboard-panel-header a {
+    min-height: 44px;
+    padding: 10px 16px;
+}
+
+.agency-coordination-panel .agency-coordination-row {
+    gap: 16px;
+    padding: 14px 16px;
+}
+
+.agency-coordination-panel .agency-coordination-row + .agency-coordination-row {
+    margin-top: 14px;
+}
+
 .timeline-signal-row {
     min-height: 76px;
     padding: 12px;
@@ -8602,7 +8687,7 @@ a.case-health-row:hover {
 .missing-person-intake-card .missing-person-form-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 12px !important;
+    gap: 16px 18px !important;
     width: 100%;
 }
 
@@ -8617,6 +8702,14 @@ a.case-health-row:hover {
 
 .missing-person-intake-card .missing-person-form-grid .full-width-field {
     grid-column: 1 / -1;
+}
+
+.missing-person-intake-card .missing-person-form-grid :is(input, select, textarea) {
+    padding: 10px 12px;
+}
+
+.missing-person-intake-card .missing-person-form-grid :is(input:not([type="file"]), select) {
+    min-height: 42px;
 }
 
 .missing-person-intake-card .missing-person-form-grid textarea {
@@ -9110,8 +9203,9 @@ a.case-health-row:hover {
 
 .missing-person-photo-upload {
     display: grid;
-    gap: 8px;
-    padding: 12px;
+    gap: 12px;
+    margin-block: 8px;
+    padding: 18px;
     color: #dbeafe;
     background: rgba(30, 41, 59, 0.58);
     border: 1px solid rgba(147, 197, 253, 0.18);
@@ -9125,8 +9219,9 @@ a.case-health-row:hover {
     text-transform: uppercase;
 }
 
-.missing-person-photo-upload input {
+.missing-person-intake-card .missing-person-form-grid .missing-person-photo-upload input {
     width: 100%;
+    padding: 0;
 }
 
 .missing-person-photo-upload small {
@@ -10659,5 +10754,105 @@ a.case-health-row:hover {
     .command-notification-actions {
         align-items: stretch;
         flex-direction: column;
+    }
+}
+
+/* Paired workspaces use the same card width and spacing. Tall content grows
+   naturally; an empty list should not stretch to match an adjacent form. */
+.partner-page .partner-workspace-layout,
+.alerts-paired-layout,
+.users-admin-grid,
+.missing-persons-command-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+    width: min(100%, 1180px);
+    margin-inline: auto;
+}
+
+.partner-page .partner-workspace-layout {
+    grid-template-areas: none;
+}
+
+.partner-page .partner-workspace-layout > :is(.partner-panel, .partner-intake-panel),
+.alerts-paired-layout > .alerts-panel,
+.users-admin-grid > .users-panel {
+    grid-area: auto;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: var(--beacon-panel-min);
+    margin: 0;
+    padding: var(--beacon-panel-padding);
+    box-sizing: border-box;
+}
+
+.partner-page .partner-workspace-layout :is(input, select, textarea) {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.partner-page .partner-intake-panel-header {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+/* Keep information cards readable even where legacy page rules use dense padding. */
+.app-content :is(.dashboard-panel, .case-section, .case-management-card, .case-card,
+                .case-access-panel, .case-team-panel, .legal-panel, .legal-request-card,
+                .partner-panel, .partner-intake-panel, .partner-card, .partner-intake-card,
+                .evidence-panel, .evidence-card, .external-record-card, .bolo-panel, .bolo-card,
+                .alerts-panel, .alert-card, .agency-card, .agencies-panel, .agency-exchange-panel,
+                .agency-exchange-card, .source-card, .timeline-card, .users-panel, .user-card,
+                .audit-panel, .supervisor-panel, .missing-person-intake-card, .missing-registry-panel) {
+    min-width: 0;
+    box-sizing: border-box;
+    padding: var(--beacon-info-inset);
+    overflow-wrap: anywhere;
+}
+
+.app-content :is(.case-card-header, .dashboard-panel-header, .supervisor-panel-header,
+                .partner-intake-panel-header, .partner-intake-card-topline, .evidence-card-topline,
+                .bolo-card-topline, .alert-card-topline, .agency-card-topline, .users-panel-header) {
+    flex-wrap: wrap;
+    gap: 8px var(--beacon-action-gap);
+    margin-bottom: var(--beacon-info-gap);
+}
+
+.app-content :is(.case-actions, .legal-actions, .partner-actions, .partner-intake-actions,
+                .evidence-actions, .supervisor-actions, .user-actions) {
+    flex-wrap: wrap;
+    gap: var(--beacon-action-gap);
+    margin-top: var(--beacon-action-gap);
+}
+
+.app-content :is(.case-edit-form, .case-access-form, .case-team-form, .legal-form, .legal-order-form,
+                .partner-form, .partner-intake-form, .partner-intake-review-form, .evidence-form,
+                .evidence-custody-form, .bolo-form, .alerts-form, .agency-onboarding-form,
+                .agency-exchange-form, .supervisor-user-form) {
+    gap: var(--beacon-info-gap);
+    min-width: 0;
+}
+
+.app-content :is(.case-edit-form, .case-access-form, .legal-form, .partner-form,
+                .partner-intake-form, .partner-intake-review-form, .evidence-form, .evidence-custody-form,
+                .bolo-form, .alerts-form, .agency-onboarding-form, .agency-exchange-form,
+                .supervisor-user-form) :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-height: var(--beacon-control-height);
+    padding: 8px 10px;
+}
+
+@media (max-width: 1100px) {
+    .partner-page .partner-workspace-layout,
+    .alerts-paired-layout,
+    .users-admin-grid,
+    .missing-persons-command-grid,
+    .agencies-page .agency-directory-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
     }
 }

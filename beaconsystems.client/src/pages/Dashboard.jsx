@@ -318,12 +318,12 @@ function Dashboard() {
             {isCommandRole ? (
                 <header className="command-operations-header">
                     <div className="command-operations-identity">
-                        <span>Agency command view</span>
-                        <h1>Command Operations Center</h1>
-                        <div className="command-operations-clock" aria-label="Current local time">
-                            <strong>{currentTime.toLocaleDateString(undefined, { weekday: "long" })}</strong>
+                        <span>Agency View</span>
+                        <h1>Command Operations</h1>
+                        <div className="command-operations-clock" aria-label="Current local date and time">
+                            <strong>{currentTime.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric", year: "numeric" })}</strong>
                             <time dateTime={currentTime.toISOString()}>
-                                {currentTime.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
+                                {currentTime.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", timeZoneName: "short" })}
                             </time>
                         </div>
                     </div>
