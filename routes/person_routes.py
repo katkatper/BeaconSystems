@@ -13,6 +13,7 @@ from models.user import User
 from schemas.person_schema import (
     MessageResponse,
     PersonCreate,
+    PersonDetailResponse,
     PersonRegistrySummary,
     PersonResponse,
     PersonUpdate,
@@ -287,7 +288,7 @@ def get_persons(
     )
 
 
-@router.get("/{person_id}", response_model=PersonResponse)
+@router.get("/{person_id}", response_model=PersonDetailResponse)
 def get_person_by_id(
     person_id: int,
     db: Session = Depends(get_db),
@@ -385,6 +386,38 @@ def update_person(
     db.refresh(person)
 
     return {"message": "Person updated"}
+
+
+@router.put("/{person_id}/archive", response_model=MessageResponse)
+def archive_person(
+    person_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role("platform_admin", "supervisor")),
+):
+    person = apply_person_agency_scope(
+        db.query(Person).filter(Person.person_id == person_id),
+        current_user,
+    ).with_for_update().first()
+
+    if not person:
+        raise HTTPException(status_code=404, detail="Person not found")
+
+    if person.status != "archived":
+        previous_status = person.status
+        person.status = "archived"
+        create_activity_log(
+            db=db,
+            user_id=current_user.user_id,
+            agency_id=current_user.agency_id,
+            action="ARCHIVE_SUBJECT_PROFILE",
+            entity="person",
+            entity_id=person_id,
+            details=f"Subject profile archived (previous status: {previous_status})",
+            ip_address=request.client.host if request.client else None,
+        )
+
+    return {"message": "Subject profile archived"}
 
 
 @router.delete("/{person_id}", response_model=MessageResponse)

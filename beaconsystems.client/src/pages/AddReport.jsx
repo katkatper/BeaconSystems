@@ -6,6 +6,7 @@ function AddPerson() {
         first_name: "",
         last_name: "",
         age: "",
+        date_of_birth: "",
         eye_color: "",
         hair_color: "",
         height: "",
@@ -40,6 +41,7 @@ function AddPerson() {
             const payload = {
                 ...formData,
                 age: formData.age ? Number(formData.age) : null,
+                date_of_birth: formData.date_of_birth || null,
                 weight: formData.weight ? Number(formData.weight) : null,
             };
 
@@ -51,6 +53,7 @@ function AddPerson() {
                 first_name: "",
                 last_name: "",
                 age: "",
+                date_of_birth: "",
                 eye_color: "",
                 hair_color: "",
                 height: "",
@@ -82,6 +85,9 @@ function AddPerson() {
                 <input name="first_name" placeholder="First Name" value={formData.first_name} onChange={handleChange} />
                 <input name="last_name" placeholder="Last Name" value={formData.last_name} onChange={handleChange} />
                 <input name="age" placeholder="Age" value={formData.age} onChange={handleChange} />
+                <label>Date of birth (optional)
+                    <input name="date_of_birth" type="date" value={formData.date_of_birth} onChange={handleChange} />
+                </label>
                 <input name="eye_color" placeholder="Eye Color" value={formData.eye_color} onChange={handleChange} />
                 <input name="hair_color" placeholder="Hair Color" value={formData.hair_color} onChange={handleChange} />
                 <input name="height" placeholder="Height" value={formData.height} onChange={handleChange} />

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import Column, DateTime, Float, Index, Integer, String, Text
+from sqlalchemy import Column, Date, DateTime, Float, Index, Integer, String, Text
 from sqlalchemy.orm import relationship
 
 from database.connection import Base
@@ -18,6 +18,7 @@ class Person(Base):
     last_name = Column(String(100), nullable=False)
 
     age = Column(Integer, nullable=True)
+    date_of_birth = Column(Date, nullable=True)
 
     eye_color = Column(String(100), nullable=True)
     hair_color = Column(String(150), nullable=True)

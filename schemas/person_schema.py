@@ -1,10 +1,21 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 
-class PersonCreate(BaseModel):
+class PersonBirthDate(BaseModel):
+    date_of_birth: date | None = None
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def validate_date_of_birth(cls, value):
+        if value is not None and value > date.today():
+            raise ValueError("Date of birth cannot be in the future")
+        return value
+
+
+class PersonCreate(PersonBirthDate):
 
     first_name: str
 
@@ -101,7 +112,7 @@ class PersonCreate(BaseModel):
     description: Optional[str] = None
 
 
-class PersonUpdate(BaseModel):
+class PersonUpdate(PersonBirthDate):
 
     first_name: Optional[str] = None
 
@@ -298,6 +309,10 @@ class PersonResponse(BaseModel):
     description: Optional[str] = None
 
     created_at: Optional[datetime] = None
+
+class PersonDetailResponse(PersonResponse):
+    date_of_birth: date | None = None
+
 
 class PersonRegistrySummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)

@@ -46,6 +46,51 @@ async function activateControl(control) {
     await control.press("Enter");
 }
 
+test("case edits save only the fields changed", async ({ page }) => {
+    const person = { person_id: 19, first_name: "Synthetic", last_name: "Subject" };
+    const sighting = { sighting_id: 7, location: "Test avenue", description: "Original sighting" };
+    const evidence = { evidence_id: 71, description: "Original caption", file_name: "test.png", content_sha256: "abcdef123456" };
+    const writes = [];
+    await page.route("https://api.beacon.test/**", async (route) => {
+        const request = route.request();
+        const path = new URL(request.url()).pathname;
+        if (request.method() === "PUT") {
+            const changes = request.postDataJSON();
+            writes.push([path, changes]);
+            Object.assign(path.startsWith("/persons/") ? person : path.startsWith("/sightings/") ? sighting : evidence, changes);
+            return route.fulfill({ json: changes });
+        }
+        const records = {
+            "/users/me": { user_id: 11, username: "uat-investigator", role: "investigator", agency_id: 1, is_active: true },
+            "/cases/41": { case_id: 41, case_number: "MP-TEST-0041", person_id: 19, agency_id: 1, investigator_id: 11 },
+            "/persons/19": person,
+            "/sightings/": [sighting],
+            "/evidence/case/41": [evidence],
+        };
+        return route.fulfill({ json: records[path] ?? [] });
+    });
+    await page.goto("/cases/41");
+    for (const [tab, button, field, value] of [
+        ["Overview", "Edit", "First name", "Updated"],
+        ["Intelligence", "Edit Intelligence", "Intelligence notes", "Synthetic notes"],
+        ["Sightings", "Edit Sighting", "Description", "Updated sighting"],
+        ["Evidence", "Edit Evidence Description", "Evidence description (original file is unchanged)", "Updated caption"],
+    ]) {
+        await activateCaseTab(page, tab);
+        await activateControl(page.getByRole("button", { name: button, exact: true }));
+        await page.getByRole("textbox", { name: field, exact: true }).fill(value);
+        await activateControl(page.getByRole("button", { name: "Save changes", exact: true }));
+        await expect(page.getByText("Changes saved.")).toBeVisible();
+    }
+    expect(writes).toEqual([
+        ["/persons/19", { first_name: "Updated" }],
+        ["/persons/19", { intelligence_notes: "Synthetic notes" }],
+        ["/sightings/7", { description: "Updated sighting" }],
+        ["/evidence/71/description", { description: "Updated caption" }],
+    ]);
+    await expect(page.getByText(/SHA-256 abcdef123456/)).toBeVisible();
+});
+
 test("investigator empty state is responsive and accessible", async ({ page }) => {
     await page.route("**/dashboard/investigator", (route) => route.fulfill({ json: emptyWorkspace }));
     await page.goto("/");

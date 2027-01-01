@@ -1,6 +1,8 @@
 import { apiBlob, apiDelete, apiGet, apiPost, apiPut, apiRequest, apiUrl } from "../api.jsx";
 import React, { useEffect, useState } from "react";
 import AuthenticatedImage from "../components/AuthenticatedImage.jsx";
+import CaseRecordEditor from "../components/CaseRecordEditor.jsx";
+import { formatBirthDate } from "../formatBirthDate.js";
 import { useParams, Link } from "react-router-dom";
 import SightingMap from "./SightingMap.jsx";
 import EscapeRouteAnalysis from "./EscapeRouteAnalysis.jsx";
@@ -52,6 +54,8 @@ function CaseDetail() {
     const [associateMessage, setAssociateMessage] = useState("");
     const [pendingLeadResolution, setPendingLeadResolution] = useState(null);
     const [pendingSightingRemoval, setPendingSightingRemoval] = useState(null);
+    const [archivingSubject, setArchivingSubject] = useState(false);
+    const [subjectArchiveError, setSubjectArchiveError] = useState("");
 
     const [sightingForm, setSightingForm] = useState({
         location: "",
@@ -556,6 +560,7 @@ function CaseDetail() {
             ["Tips", person.tips || `${externalRecords.length} external records and ${sortedSightings.length} sightings available for review.`],
             ["Sightings", sortedSightings.length ? `${sortedSightings.length} sightings linked to this case.` : "No sightings linked yet."],
             ["Patterns", person.patterns || "No movement or contact patterns recorded."],
+            ["Intelligence Notes", person.intelligence_notes || "No intelligence notes recorded."],
         ]
         : [];
     const statusLabel = (status) =>
@@ -684,6 +689,26 @@ function CaseDetail() {
     };
     const canManageEvidenceStorage = ["platform_admin", "agency_admin", "supervisor"]
         .includes(getSessionValue("role"));
+    const canEditCaseRecords = canManageEvidenceStorage || getSessionValue("role") === "investigator";
+    const canEditSubject = person?.person_id && canEditCaseRecords && getSessionValue("role") !== "agency_admin";
+    const canArchiveSubject = person?.person_id && ["platform_admin", "supervisor"].includes(getSessionValue("role"));
+    const archiveSubject = async () => {
+        if (archivingSubject || !window.confirm("Archive this subject profile? It will be removed from the active Missing Persons registry but will stay linked to this case.")) return;
+        setArchivingSubject(true);
+        setSubjectArchiveError("");
+        try {
+            await apiPut(`/persons/${person.person_id}/archive`, {});
+            setPerson((current) => current?.person_id === person.person_id ? { ...current, status: "archived" } : current);
+        } catch {
+            setSubjectArchiveError("Could not archive the subject profile. Try again.");
+        } finally {
+            setArchivingSubject(false);
+        }
+    };
+    const saveSubjectFields = async (changes) => {
+        await apiPut(`/persons/${person.person_id}`, changes);
+        setPerson(await apiGet(`/persons/${person.person_id}`));
+    };
 
     return (
         <div className="case-detail-page">
@@ -702,23 +727,41 @@ function CaseDetail() {
                 </section>
             )}
 
-            <div className="case-section">
-                <div className="case-card-header">
-                    <div>
+            <div className="case-section case-number-summary">
+                <div className="case-number-summary-copy">
+                    <div className="case-card-header">
                         <h1 className="case-title">Case #{caseItem.case_number}</h1>
-                        <p>{personName}</p>
+                    </div>
+
+                    <div className="case-card-header case-status-row">
+                        <span className={`priority-badge priority-${caseItem.priority_level}`}>
+                            {caseItem.priority_level}
+                        </span>
+                        <span className="status-badge">Status: {caseItem.case_status}</span>
+                        <span className="status-badge">Agency ID: {caseItem.agency_id}</span>
+                        <span className="status-badge">
+                            Investigator ID: {caseItem.investigator_id}
+                        </span>
                     </div>
                 </div>
-
-                <div className="case-card-header case-status-row">
-                    <span className={`priority-badge priority-${caseItem.priority_level}`}>
-                        {caseItem.priority_level}
-                    </span>
-                    <span className="status-badge">Status: {caseItem.case_status}</span>
-                    <span className="status-badge">Agency ID: {caseItem.agency_id}</span>
-                    <span className="status-badge">
-                        Investigator ID: {caseItem.investigator_id}
-                    </span>
+                <div className="case-number-summary-subject">
+                    <div className="case-number-summary-person">
+                        <strong>{personName}</strong>
+                        <dl>
+                            <dt>DOB</dt>
+                            <dd>{formatBirthDate(person?.date_of_birth)}</dd>
+                            <dt>Last seen</dt>
+                            <dd>
+                                {person?.last_seen_location || caseItem.last_seen_location || "Location not recorded"}
+                                {person?.last_seen_date && <small>{formatTimelineTime(person.last_seen_date)}</small>}
+                            </dd>
+                        </dl>
+                    </div>
+                    {person?.photo_url && (
+                        <div className="case-number-summary-photo">
+                            <AuthenticatedImage key={person.photo_url} src={person.photo_url} alt={`Photo of ${personName}`} />
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -915,6 +958,7 @@ function CaseDetail() {
 
             {activeTab === "overview" && person && (
                 <div className="case-section missing-person-profile case-tab-panel">
+                    <div className="case-subject-photo-column">
                     <div className="missing-person-photo">
                         {person.photo_url ? (
                             <AuthenticatedImage
@@ -928,10 +972,33 @@ function CaseDetail() {
                         )}
                     </div>
 
+                        <div className="case-subject-action-group">
+                        <div className="case-action-row case-subject-actions">
+                        {canEditSubject && <CaseRecordEditor label="Edit" record={person}
+                            fields={[
+                                ["first_name", "First name", "text", true], ["last_name", "Last name", "text", true],
+                                ["age", "Age", "number"], ["date_of_birth", "Date of birth", "date"],
+                                ["eye_color", "Eye color", "text"], ["hair_color", "Hair color", "text"],
+                                ["height", "Height", "text"], ["weight", "Weight", "number"],
+                                ["last_seen_location", "Last seen location", "text"],
+                                ["primary_address", "Home address", "text"], ["description", "Description", "textarea"],
+                            ]} onSave={saveSubjectFields} />}
+                        {canArchiveSubject && person.status !== "archived" && (
+                            <button type="button" onClick={archiveSubject} disabled={archivingSubject}>
+                                {archivingSubject ? "Archiving…" : "Remove"}
+                            </button>
+                        )}
+                        </div>
+                        {person.status === "archived" && <p role="status">Archived · still linked to this case</p>}
+                        {subjectArchiveError && <p role="alert">{subjectArchiveError}</p>}
+                        </div>
+                    </div>
+
                     <div className="missing-person-details case-overview-grid">
                         <h2>Subject Profile</h2>
                         <p>Name: {personName}</p>
                         <p>Age: {person.age}</p>
+                        <p>DOB: {formatBirthDate(person.date_of_birth)}</p>
                         <p>Eye Color: {person.eye_color}</p>
                         <p>Hair Color: {person.hair_color}</p>
                         <p>Height: {person.height}</p>
@@ -1053,6 +1120,13 @@ function CaseDetail() {
                                         ) : (
                                             <small>No map coordinates recorded.</small>
                                         )}
+                                        {canEditCaseRecords && sighting.sighting_id && <CaseRecordEditor
+                                            label="Edit Sighting" record={sighting}
+                                            fields={[["location", "Location", "text", true], ["description", "Description", "textarea"]]}
+                                            onSave={async (changes) => {
+                                                await apiPut(`/sightings/${sighting.sighting_id}`, changes);
+                                                setSightings(await apiGet(`/sightings/?case_id=${id}`));
+                                            }} />}
                                     </div>
                                     <button
                                         type="button"
@@ -1092,6 +1166,14 @@ function CaseDetail() {
                                     <span>{statusLabel(item.storage_tier || "active")}</span>
                                 </div>
                                 <p>{item.description || "No description recorded."}</p>
+                                {canEditCaseRecords && <CaseRecordEditor label="Edit Evidence Description" record={item}
+                                    fields={[["description", "Evidence description (original file is unchanged)", "textarea"]]}
+                                    onSave={async (changes) => {
+                                        const update = await apiPut(`/evidence/${item.evidence_id}/description`, changes);
+                                        setEvidence((items) => items.map((entry) =>
+                                            entry.evidence_id === item.evidence_id ? { ...entry, ...update } : entry));
+                                        setEvidenceChains((chains) => ({ ...chains, [item.evidence_id]: undefined }));
+                                    }} />}
                                 <p>File: {item.file_name || "File name unavailable"}</p>
                                 <small>
                                     Integrity: {item.content_sha256
@@ -1266,6 +1348,12 @@ function CaseDetail() {
             {activeTab === "intelligence" && (
                 <div className="case-section case-tab-panel">
                     <h2>Intelligence</h2>
+                    {canEditSubject && <CaseRecordEditor label="Edit Intelligence" record={person}
+                        fields={[
+                            ["gang_affiliations", "Gang affiliations", "textarea"], ["vehicles", "Vehicles", "textarea"],
+                            ["addresses", "Addresses", "textarea"], ["tips", "Tips", "textarea"],
+                            ["patterns", "Patterns", "textarea"], ["intelligence_notes", "Intelligence notes", "textarea"],
+                        ]} onSave={saveSubjectFields} />}
                     <div className="case-intelligence-grid">
                         {intelligenceProfileItems.map(([title, detail]) => (
                             <article key={title} className="case-intelligence-card">

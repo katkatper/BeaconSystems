@@ -7324,15 +7324,123 @@ body:has(.navbar-collapsed) .app-content.with-sidebar {
 
 .case-tabs {
     display: grid;
-    grid-template-columns: repeat(4, minmax(120px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 20px;
     width: min(100%, 980px);
-    margin: 18px auto;
+    margin: 26px auto;
+}
+
+.case-detail-page .case-section.case-number-summary {
+    width: min(100%, 820px);
+    min-height: 0;
+    padding: clamp(16px, 2vw, 22px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: clamp(12px, 3vw, 24px);
+}
+
+.case-number-summary-copy {
+    flex: 1 1 250px;
+    min-width: 0;
+}
+
+.case-number-summary-subject {
+    display: flex;
+    flex: 0 1 330px;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    max-width: 100%;
+    margin-inline-end: clamp(4px, 1.5vw, 18px);
+}
+
+.case-number-summary-person {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.case-number-summary-person dl {
+    margin: 8px 0 0;
+    font-size: 0.875rem;
+}
+
+.case-number-summary-person dt {
+    color: #93c5fd;
+    font-weight: 700;
+}
+
+.case-number-summary-person dd {
+    margin: 2px 0 8px;
+}
+
+.case-number-summary-person small {
+    display: block;
+    margin-top: 2px;
+}
+
+.case-number-summary-copy > .case-card-header:first-child {
+    display: block;
+}
+
+.case-number-summary-photo {
+    flex: 0 0 auto;
+    width: clamp(70px, 14vw, 124px);
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: 1px solid rgba(147, 197, 253, 0.24);
+    border-radius: var(--beacon-card-radius);
+}
+
+.case-number-summary-photo :is(img, .protected-image-placeholder) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.case-number-summary .case-title {
+    margin-top: 0;
+}
+
+.case-number-summary .case-status-row {
+    margin-bottom: 0;
+}
+
+.case-record-editor {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin-block: 10px;
+}
+
+.case-record-edit-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 14px;
+}
+
+.case-record-edit-form label {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
+.case-record-edit-form :is(input, textarea) {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 10px;
+    box-sizing: border-box;
+}
+
+.case-record-edit-form .case-action-row {
+    grid-column: 1 / -1;
 }
 
 @media (max-width: 640px) {
     .case-tabs {
         display: flex;
+        gap: 12px;
         justify-content: flex-start;
         overflow-x: auto;
         padding: 2px 2px 8px;
@@ -7348,6 +7456,7 @@ body:has(.navbar-collapsed) .app-content.with-sidebar {
 
 .case-tabs button {
     min-height: 44px;
+    padding: 10px 14px;
     color: #dbeafe;
     background: rgba(30, 41, 59, 0.64);
     border: 1px solid rgba(147, 197, 253, 0.22);
@@ -9088,6 +9197,33 @@ a.case-health-row:hover {
 .case-detail-page .missing-person-profile.case-tab-panel {
     grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
     align-items: start;
+}
+
+.case-subject-photo-column {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.case-subject-action-group {
+    margin-block-start: auto;
+}
+
+.case-subject-actions {
+    align-items: flex-start;
+}
+
+.case-subject-actions > .case-record-editor {
+    margin-block: 0;
+}
+
+.case-subject-actions > button,
+.case-subject-actions > .case-record-editor > button {
+    box-sizing: border-box;
+    inline-size: 8rem;
+    block-size: 2.75rem;
 }
 
 .case-detail-page .missing-person-profile .missing-person-photo {

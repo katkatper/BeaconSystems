@@ -614,6 +614,37 @@ def view_evidence_preview(
     return FileResponse(object_storage.local_path(evidence.preview_path), media_type=PREVIEW_CONTENT_TYPE)
 
 
+class EvidenceDescriptionUpdate(BaseModel):
+    description: str = Field(max_length=4000)
+
+
+@router.put("/{evidence_id}/description")
+def update_evidence_description(
+    evidence_id: int,
+    data: EvidenceDescriptionUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role("platform_admin", "agency_admin", "supervisor", "investigator")),
+):
+    evidence = get_authorized_evidence(db, evidence_id, current_user, include_grants=False)
+    assert_case_write_access(db, evidence.case_id, current_user)
+    description = data.description.strip() or None
+    if evidence.description != description:
+        db.add(EvidenceChain(
+            evidence_id=evidence.evidence_id,
+            case_id=evidence.case_id,
+            user_id=current_user.user_id,
+            action="UPDATE_EVIDENCE_DESCRIPTION",
+            details=f"Previous description: {evidence.description or '(none)'}",
+        ))
+        evidence.description = description
+        create_activity_log(
+            db=db, action="UPDATE_EVIDENCE_DESCRIPTION", entity="evidence",
+            entity_id=evidence.evidence_id, user_id=current_user.user_id,
+            agency_id=current_user.agency_id, details="Evidence description updated; original unchanged.",
+        )
+    return {"description": description}
+
+
 @router.put("/{evidence_id}/sensitive")
 def mark_evidence_sensitive(
     evidence_id: int,

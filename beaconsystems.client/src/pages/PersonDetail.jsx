@@ -1,4 +1,6 @@
-import { apiGet } from "../api.jsx";
+import { apiGet, apiPut } from "../api.jsx";
+import { getSessionValue } from "../authSession.js";
+import { formatBirthDate } from "../formatBirthDate.js";
 import React, { useEffect, useState } from "react";
 import AuthenticatedImage from "../components/AuthenticatedImage.jsx";
 import { useParams } from "react-router-dom";
@@ -67,6 +69,25 @@ function PersonDetail() {
     const { id } = useParams();
     const [person, setPerson] = useState(null);
     const [cases, setCases] = useState([]);
+    const [birthDateNotice, setBirthDateNotice] = useState("");
+    const [savingBirthDate, setSavingBirthDate] = useState(false);
+    const canEditBirthDate = ["platform_admin", "investigator", "supervisor"].includes(getSessionValue("role"));
+
+    async function saveBirthDate(event) {
+        event.preventDefault();
+        const dateOfBirth = new FormData(event.currentTarget).get("date_of_birth") || null;
+        setSavingBirthDate(true);
+        setBirthDateNotice("");
+        try {
+            await apiPut(`/persons/${id}`, { date_of_birth: dateOfBirth });
+            setPerson(await apiGet(`/persons/${id}`));
+            setBirthDateNotice("Date of birth saved.");
+        } catch {
+            setBirthDateNotice("Could not save date of birth. Check that it is not in the future.");
+        } finally {
+            setSavingBirthDate(false);
+        }
+    }
 
     useEffect(() => {
         apiGet(`/persons/${id}`)
@@ -110,6 +131,16 @@ function PersonDetail() {
                     <div className="person-profile-details">
                         <h2>Profile</h2>
                         <p>Age: {person.age || "Unknown"}</p>
+                        <p>DOB: {formatBirthDate(person.date_of_birth)}</p>
+                        {canEditBirthDate && (
+                            <form key={`${id}:${person.date_of_birth || ""}`} onSubmit={saveBirthDate}>
+                                <label>Date of birth
+                                    <input name="date_of_birth" type="date" defaultValue={person.date_of_birth || ""} />
+                                </label>{" "}
+                                <button disabled={savingBirthDate}>Save DOB</button>
+                                {birthDateNotice && <span role="status">{birthDateNotice}</span>}
+                            </form>
+                        )}
                         <p>Eye Color: {person.eye_color || "Not recorded"}</p>
                         <p>Hair Color: {person.hair_color || "Not recorded"}</p>
                         <p>Height: {person.height || "Not recorded"}</p>
