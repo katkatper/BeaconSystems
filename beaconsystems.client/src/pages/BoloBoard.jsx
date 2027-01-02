@@ -183,6 +183,7 @@ function BoloBoard() {
                             value={form.case_id}
                             onChange={handleChange}
                             placeholder="Case ID or case number"
+                            aria-label="Case ID or case number"
                             required
                         />
 
@@ -191,6 +192,7 @@ function BoloBoard() {
                             value={form.title}
                             onChange={handleChange}
                             placeholder="BOLO Title"
+                            aria-label="BOLO title"
                             required
                         />
 
@@ -213,6 +215,7 @@ function BoloBoard() {
                             value={form.description}
                             onChange={handleChange}
                             placeholder="Description"
+                            aria-label="BOLO description"
                             required
                         />
 
@@ -314,7 +317,7 @@ function BoloBoard() {
                                     )}
 
                                     <small>
-                                        Case {bolo.case_id}
+                                        {bolo.case_number ? `Case number: ${bolo.case_number}` : `Case ID: ${bolo.case_id}`}
                                         {bolo.person_name ? ` | ${bolo.person_name}` : ""}
                                         {bolo.last_known_location
                                             ? ` | ${bolo.last_known_location}`

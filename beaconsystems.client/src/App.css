@@ -7314,6 +7314,13 @@ body:has(.navbar-collapsed) .app-content.with-sidebar {
     border-radius: 8px;
 }
 
+.mfa-setup-qr {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+    justify-self: center;
+}
+
 .mfa-secret-box strong,
 .mfa-secret-box small {
     overflow-wrap: anywhere;

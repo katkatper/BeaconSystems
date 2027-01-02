@@ -1,6 +1,7 @@
 import { apiUrl } from "../api.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { QRCodeSVG } from "qrcode.react";
 import { clearAuthSession, getSessionValue, storeAuthSession } from "../authSession.js";
 
 const LOGIN_ERROR_MESSAGES = {
@@ -271,12 +272,21 @@ function Login({ onLogin }) {
                 {mfaEnrollment ? (
                     <form className="mfa-challenge-panel" onSubmit={handleMfaEnrollment} aria-busy={isSubmitting}>
                         <h2>MFA Enrollment Required</h2>
-                        <p>Add this account to your authenticator app, then enter its six-digit code.</p>
+                        <p>Scan this QR code with your authenticator app, or enter the setup key manually. Then enter the app’s six-digit code.</p>
                         <div className="mfa-secret-box">
+                            {mfaEnrollment.otpauth_uri?.startsWith("otpauth://totp/") && (
+                                <QRCodeSVG
+                                    className="mfa-setup-qr"
+                                    value={mfaEnrollment.otpauth_uri}
+                                    size={208}
+                                    marginSize={4}
+                                    role="img"
+                                    aria-label="Authenticator setup QR code"
+                                />
+                            )}
                             <span>Issuer: {mfaEnrollment.issuer}</span>
                             <span>Account: {mfaEnrollment.account}</span>
-                            <strong>{mfaEnrollment.secret}</strong>
-                            <small>{mfaEnrollment.otpauth_uri}</small>
+                            <strong>Manual setup key: {mfaEnrollment.secret}</strong>
                         </div>
                         <input
                             type="text"

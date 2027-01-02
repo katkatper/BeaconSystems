@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, ConfigDict, field_validator
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
@@ -106,6 +107,10 @@ def apply_geocode_fields(bolo: BoloAlert, location: str | None) -> None:
     apply_geocode_result(bolo, geocoded, clear_when_missing=True)
 
 
+def serialize_bolo(bolo: BoloAlert, case_number: str) -> dict:
+    return {**jsonable_encoder(bolo), "case_number": case_number}
+
+
 @router.get("/")
 def list_bolos(
     response: Response,
@@ -114,7 +119,7 @@ def list_bolos(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    query = db.query(BoloAlert)
+    query = db.query(BoloAlert, Cases.case_number).join(Cases, Cases.case_id == BoloAlert.case_id)
     query = apply_related_case_access_filter(query, BoloAlert.case_id, current_user)
 
     if status:
@@ -124,11 +129,12 @@ def list_bolos(
                 or_(BoloAlert.expires_at.is_(None), BoloAlert.expires_at > datetime.utcnow())
             )
 
-    return paginate_query(
+    rows = paginate_query(
         query.order_by(BoloAlert.created_at.desc()),
         pagination,
         response,
     )
+    return [serialize_bolo(bolo, case_number) for bolo, case_number in rows]
 
 
 @router.post("/")
@@ -138,6 +144,7 @@ def create_bolo(
     current_user: User = Depends(require_role("platform_admin", "agency_admin", "supervisor", "investigator")),
 ):
     case = resolve_case_for_bolo(db, data.case_id, current_user)
+    case_number = case.case_number
 
     bolo = BoloAlert(
         case_id=case.case_id,
@@ -177,7 +184,7 @@ def create_bolo(
 
     # The audit write commits the session, expiring the ORM record again.
     db.refresh(bolo)
-    return bolo
+    return serialize_bolo(bolo, case_number)
 
 
 @router.put("/{bolo_id}")
@@ -192,7 +199,7 @@ def update_bolo(
     if not bolo:
         raise HTTPException(status_code=404, detail="BOLO alert not found")
 
-    assert_case_write_access(db, bolo.case_id, current_user)
+    case_number = assert_case_write_access(db, bolo.case_id, current_user).case_number
 
     update_data = data.model_dump(exclude_unset=True)
     if "status" in update_data:
@@ -226,7 +233,7 @@ def update_bolo(
     )
 
     db.refresh(bolo)
-    return bolo
+    return serialize_bolo(bolo, case_number)
 
 
 @router.post("/{bolo_id}/approve")
@@ -238,7 +245,7 @@ def approve_bolo(
     bolo = db.query(BoloAlert).filter(BoloAlert.bolo_id == bolo_id).with_for_update().first()
     if not bolo:
         raise HTTPException(status_code=404, detail="BOLO alert not found")
-    assert_case_write_access(db, bolo.case_id, current_user)
+    case_number = assert_case_write_access(db, bolo.case_id, current_user).case_number
     if bolo.status != "draft":
         raise HTTPException(status_code=409, detail="Only BOLO drafts can be approved")
     if bolo.expires_at:
@@ -259,4 +266,4 @@ def approve_bolo(
         details="Supervisor approved and activated the BOLO draft",
     )
     db.refresh(bolo)
-    return bolo
+    return serialize_bolo(bolo, case_number)

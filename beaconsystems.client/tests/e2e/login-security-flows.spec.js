@@ -60,6 +60,12 @@ test("MFA enrollment prevents duplicate security requests", async ({ page }) => 
         await route.fulfill({ status: 400, json: { detail: "Invalid MFA code" }, headers: CORS_HEADERS });
     });
     await beginLogin(page, { mfa_enrollment_required: true, mfa_token: "synthetic-enrollment-token" });
+    const qr = page.getByRole("img", { name: "Authenticator setup QR code" });
+    await expect(qr).toBeVisible();
+    const qrBox = await qr.boundingBox();
+    const cardBox = await page.locator(".mfa-secret-box").boundingBox();
+    expect(Math.abs(qrBox.x + qrBox.width / 2 - cardBox.x - cardBox.width / 2)).toBeLessThan(2);
+    await expect(page.getByText("Manual setup key: SYNTHETICSECRET")).toBeVisible();
 
     await page.getByLabel("Authenticator verification code").fill("123456");
     await page.getByRole("button", { name: "Enable MFA and Sign In" }).dblclick();
