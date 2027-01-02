@@ -186,7 +186,7 @@ function Dashboard() {
     const commandQuickActions = [
         ["Create Search Warrant", "/legal-orders?template=judicial__search_warrant"],
         ["Send Interagency Request", "/legal-orders?template=interagency__investigative_assistance_request"],
-        ["Issue BOLO", "/bolos?create=1"],
+        ["Draft BOLO", "/bolos?create=1"],
         ["Submit DNA", "/legal-orders?template=forensics__dna_submission"],
         ["Request Hospital Search", "/legal-orders?template=healthcare__hospital_admission_inquiry"],
         ["Launch AMBER Alert", "/alerts?create=amber"],

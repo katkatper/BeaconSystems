@@ -50,7 +50,7 @@ class BoloAlert(Base):
     plate_state = Column(String(16), nullable=True)
     vehicle_identifiers = Column(Text, nullable=True)
     risk_level = Column(String(50), default="high", nullable=False)
-    status = Column(String(50), default="active", nullable=False)
+    status = Column(String(50), default="draft", nullable=False)
 
     share_with_partners = Column(Boolean, default=False)
     expires_at = Column(DateTime, nullable=True)

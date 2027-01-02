@@ -400,7 +400,7 @@ function AppLayout() {
                     path="/bolos"
                     element={
                         <ProtectedRoute>
-                            <RoleRoute allowedRoles={operationalRoles}><BoloBoard /></RoleRoute>
+                            <RoleRoute allowedRoles={caseMutationRoles}><BoloBoard /></RoleRoute>
                         </ProtectedRoute>
                     }
                 />

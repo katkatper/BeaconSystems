@@ -70,6 +70,11 @@ test("case edits save only the fields changed", async ({ page }) => {
         return route.fulfill({ json: records[path] ?? [] });
     });
     await page.goto("/cases/41");
+    await activateCaseTab(page, "Overview");
+    const viewportWidth = page.viewportSize()?.width;
+    if (viewportWidth) {
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewportWidth);
+    }
     for (const [tab, button, field, value] of [
         ["Overview", "Edit", "First name", "Updated"],
         ["Intelligence", "Edit Intelligence", "Intelligence notes", "Synthetic notes"],

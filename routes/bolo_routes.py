@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
@@ -21,6 +21,8 @@ router = APIRouter(prefix="/bolos", tags=["BOLO Alerts"])
 
 
 class BoloCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     case_id: int | str
     title: str
     person_name: str | None = None
@@ -55,6 +57,8 @@ class BoloCreate(BaseModel):
 
 
 class BoloUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     title: str | None = None
     person_name: str | None = None
     last_known_location: str | None = None
@@ -144,6 +148,7 @@ def create_bolo(
         last_known_location=data.last_known_location,
         description=data.description,
         risk_level=data.risk_level,
+        status="draft",
         share_with_partners=data.share_with_partners,
         expires_at=data.expires_at,
         vehicle_year=data.vehicle_year,
@@ -164,12 +169,14 @@ def create_bolo(
         db=db,
         user_id=current_user.user_id,
         agency_id=current_user.agency_id,
-        action="CREATE_BOLO",
+        action="CREATE_BOLO_DRAFT",
         entity="bolo_alert",
         entity_id=bolo.bolo_id,
-        details=f"Created BOLO alert: {bolo.title}",
+        details=f"Created BOLO draft: {bolo.title}",
     )
 
+    # The audit write commits the session, expiring the ORM record again.
+    db.refresh(bolo)
     return bolo
 
 
@@ -180,17 +187,25 @@ def update_bolo(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role("platform_admin", "agency_admin", "supervisor", "investigator")),
 ):
-    bolo = db.query(BoloAlert).filter(BoloAlert.bolo_id == bolo_id).first()
+    bolo = db.query(BoloAlert).filter(BoloAlert.bolo_id == bolo_id).with_for_update().first()
 
     if not bolo:
         raise HTTPException(status_code=404, detail="BOLO alert not found")
 
     assert_case_write_access(db, bolo.case_id, current_user)
 
-    if current_user.role == "investigator" and bolo.created_by != current_user.user_id:
-        raise HTTPException(status_code=403, detail="Only creator or supervisor can update this BOLO")
-
     update_data = data.model_dump(exclude_unset=True)
+    if "status" in update_data:
+        if current_user.role != "supervisor":
+            raise HTTPException(status_code=403, detail="Only a supervisor can change BOLO status")
+        if update_data != {"status": "closed"} or bolo.status not in {"draft", "active"}:
+            raise HTTPException(status_code=409, detail="Use the approval action to activate a draft")
+    else:
+        if bolo.status != "draft":
+            raise HTTPException(status_code=409, detail="Only drafts can be edited")
+        if current_user.role != "supervisor" and bolo.created_by != current_user.user_id:
+            raise HTTPException(status_code=403, detail="Only the creator or a supervisor can edit this draft")
+
 
     for field, value in update_data.items():
         if field in {"plate_number", "plate_state"}:
@@ -199,9 +214,6 @@ def update_bolo(
 
     if "last_known_location" in update_data:
         apply_geocode_fields(bolo, data.last_known_location)
-
-    db.commit()
-    db.refresh(bolo)
 
     create_activity_log(
         db=db,
@@ -213,4 +225,38 @@ def update_bolo(
         details=f"Updated BOLO alert: {bolo.title}",
     )
 
+    db.refresh(bolo)
+    return bolo
+
+
+@router.post("/{bolo_id}/approve")
+def approve_bolo(
+    bolo_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role("supervisor")),
+):
+    bolo = db.query(BoloAlert).filter(BoloAlert.bolo_id == bolo_id).with_for_update().first()
+    if not bolo:
+        raise HTTPException(status_code=404, detail="BOLO alert not found")
+    assert_case_write_access(db, bolo.case_id, current_user)
+    if bolo.status != "draft":
+        raise HTTPException(status_code=409, detail="Only BOLO drafts can be approved")
+    if bolo.expires_at:
+        expires_at = bolo.expires_at
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if expires_at <= datetime.now(timezone.utc):
+            raise HTTPException(status_code=409, detail="Update the expiration before approving this draft")
+
+    bolo.status = "active"
+    create_activity_log(
+        db=db,
+        user_id=current_user.user_id,
+        agency_id=current_user.agency_id,
+        action="APPROVE_BOLO",
+        entity="bolo_alert",
+        entity_id=bolo_id,
+        details="Supervisor approved and activated the BOLO draft",
+    )
+    db.refresh(bolo)
     return bolo

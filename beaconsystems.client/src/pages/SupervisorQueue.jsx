@@ -550,6 +550,7 @@ function SupervisorQueue() {
 
                         <select
                             name="user_id"
+                            aria-label="Case team member"
                             value={teamForm.user_id}
                             onChange={handleTeamChange}
                             required
@@ -567,6 +568,7 @@ function SupervisorQueue() {
 
                         <select
                             name="role"
+                            aria-label="Case team role"
                             value={teamForm.role}
                         onChange={handleTeamChange}
                     >

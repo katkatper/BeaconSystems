@@ -48,6 +48,7 @@ export default function InvestigatorWorkspace() {
             <nav aria-label="Investigator actions"><Link to="/cases">Browse authorized cases</Link>{" · "}
                 <Link to="/evidence-upload">Upload evidence</Link>{" · "}
                 <Link to="/alerts">Review alerts</Link>{" · "}
+                <Link to="/bolos">Draft a BOLO</Link>{" · "}
                 <button type="button" onClick={() => loadWorkspace()} disabled={isRefreshing}>
                     {isRefreshing ? "Refreshing…" : "Refresh workspace"}
                 </button></nav>

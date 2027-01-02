@@ -993,6 +993,8 @@
 .case-detail-page {
     width: min(100%, calc(100% - 32px));
     max-width: 980px;
+    box-sizing: border-box;
+    padding-inline: 0;
 }
 
 .case-detail-page > h2,
@@ -10826,6 +10828,23 @@ a.case-health-row:hover {
     outline: none;
 }
 
+.supervisor-header,
+.supervisor-page,
+.bolo-header,
+.bolo-page,
+.case-tabs {
+    box-sizing: border-box;
+}
+
+.supervisor-workload-item {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.supervisor-workload-item div {
+    flex-wrap: wrap;
+}
+
 .beacon-page,
 .beacon-panel,
 .command-tool-card,
@@ -10890,6 +10909,10 @@ a.case-health-row:hover {
     .command-notification-actions {
         align-items: stretch;
         flex-direction: column;
+    }
+
+    .case-detail-page {
+        overflow-wrap: anywhere;
     }
 }
 
